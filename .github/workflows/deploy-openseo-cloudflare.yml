@@ -20,7 +20,9 @@ jobs:
       - name: Write selfhost env
         env:
           DATAFORSEO_API_KEY: ${{ secrets.DATAFORSEO_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
-          printf 'DATAFORSEO_API_KEY=%s\nAUTH_MODE=password\nOPENSEO_TELEMETRY_DISABLED=1\n' "$DATAFORSEO_API_KEY" > .env.selfhost
+          printf 'DATAFORSEO_API_KEY=%s\nGOOGLE_CLIENT_ID=%s\nGOOGLE_CLIENT_SECRET=%s\nAUTH_MODE=password\nOPENSEO_TELEMETRY_DISABLED=1\n' "$DATAFORSEO_API_KEY" "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > .env.selfhost
       - run: pnpm alchemy cloudflare bootstrap
       - run: pnpm deploy:selfhost --yes
