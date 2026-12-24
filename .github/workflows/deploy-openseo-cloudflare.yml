@@ -1,0 +1,26 @@
+name: Deploy OpenSEO Cloudflare
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 699866915fc865611e537d6f7c24f569
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Write selfhost env
+        env:
+          DATAFORSEO_API_KEY: ${{ secrets.DATAFORSEO_API_KEY }}
+        run: |
+          printf 'DATAFORSEO_API_KEY=%s\nAUTH_MODE=password\nOPENSEO_TELEMETRY_DISABLED=1\n' "$DATAFORSEO_API_KEY" > .env.selfhost
+      - run: pnpm alchemy cloudflare bootstrap
+      - run: pnpm deploy:selfhost --yes
